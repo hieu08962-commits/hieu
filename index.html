@@ -1,0 +1,225 @@
+<!--
+  countdown_korea_style.html
+  * Place the three images and the mp3 file in the SAME FOLDER as this HTML file before opening in your browser.
+    Filenames used in this file (change them here if your filenames differ):
+      - z7029932465207_35943fbdfc0323ec4a3c6de0da88cdf9.jpg
+      - z7029932477852_2de4eaed99611160db326eaa8f2a4714.jpg
+      - z7029932483130_e008a257bb5ee2bc6710283258d32e1c.jpg
+      - Westlife -  Beautiful in white (Lyrics).mp3
+
+  Opens best in modern browsers. Autoplay with sound may be blocked by browsers; use the PLAY button to start music if needed.
+  Target countdown date: 11 December 2025 (00:00 local time). Adjust `TARGET_DATE` below if you want a specific time.
+-->
+
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Đếm ngược — 11/12/2025</title>
+  <style>
+    /* Reset */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background: linear-gradient(120deg,#071026 0%, #0e2a4a 50%, #12375a 100%);
+      display:flex;align-items:center;justify-content:center;min-height:100vh;color:#fff;overflow:hidden;
+    }
+
+    /* Subtle animated gradient overlay to make the background lively */
+    .bg-anim{
+      position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0.6;
+      background:linear-gradient(60deg, rgba(255,255,255,0.03), rgba(255,255,255,0.00));
+      animation: bgshift 12s infinite linear;
+      mix-blend-mode:overlay;
+    }
+    @keyframes bgshift{0%{transform:translateX(-5%)}50%{transform:translateX(5%)}100%{transform:translateX(-5%)}}
+
+    .container{position:relative;z-index:1;display:flex;gap:40px;align-items:center;padding:40px;border-radius:20px}
+
+    /* Left: image frame */
+    .photo-frame{
+      width:420px;height:560px;background:rgba(255,255,255,0.02);backdrop-filter: blur(6px);display:flex;align-items:center;justify-content:center;border-radius:18px;position:relative;box-shadow:0 10px 30px rgba(2,6,23,0.6);
+      border:2px solid rgba(255,255,255,0.04);
+    }
+
+    /* Neon square frame */
+    .neon-border{
+      position:absolute;inset:12px;border-radius:12px;pointer-events:none;
+      box-shadow: 0 0 18px rgba(255,80,150,0.12), inset 0 0 16px rgba(30,200,255,0.04);
+      border: 2px solid rgba(255,255,255,0.03);
+    }
+    .neon-border::before{
+      content:'';position:absolute;inset:-6px;border-radius:14px;filter:blur(14px);
+      background:linear-gradient(45deg, rgba(255,80,150,0.16), rgba(62,150,255,0.14));opacity:0.9;
+      mix-blend-mode:screen;
+      animation: pulse 3s ease-in-out infinite;
+    }
+    @keyframes pulse{0%{opacity:0.35;transform:scale(1)}50%{opacity:0.7;transform:scale(1.02)}100%{opacity:0.35;transform:scale(1)}}
+
+    /* Slideshow images */
+    .slideshow{position:relative;width:380px;height:520px;border-radius:12px;overflow:hidden}
+    .slide{position:absolute;inset:0;opacity:0;transform:scale(1.03);transition:opacity .8s ease, transform 1s ease}
+    .slide img{width:100%;height:100%;object-fit:cover;display:block}
+    .slide.active{opacity:1;transform:scale(1)}
+
+    /* Right: countdown */
+    .panel{min-width:420px;padding:34px;border-radius:16px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));backdrop-filter: blur(8px);box-shadow:0 12px 40px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.04)}
+
+    .title{font-size:28px;font-weight:700;margin-bottom:14px;text-shadow:0 0 10px rgba(120,180,255,0.06);display:flex;align-items:center;gap:12px}
+    .title .neon-text{color:#fff;padding:6px 12px;border-radius:8px;background:linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));box-shadow:0 6px 30px rgba(80,160,255,0.06)}
+
+    /* Neon countdown display */
+    .countdown{display:flex;gap:12px;align-items:center;justify-content:center;margin:22px 0 18px}
+    .unit{min-width:86px;padding:18px 12px;border-radius:12px;background:linear-gradient(180deg, rgba(10,20,40,0.6), rgba(5,12,24,0.45));text-align:center;position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,0.02), 0 8px 30px rgba(5,12,30,0.6)}
+    .num{font-size:34px;font-weight:800;letter-spacing:0.5px;color:#fff;text-shadow:0 0 14px rgba(110,210,255,0.12)}
+    .label{font-size:12px;margin-top:6px;opacity:0.85}
+
+    /* Neon glow effect for numbers when they change */
+    .num.burst{animation: pop 450ms cubic-bezier(.2,.8,.4,1)}
+    @keyframes pop{0%{transform:translateY(6px) scale(0.88);filter:blur(2px);opacity:0}60%{transform:translateY(-6px) scale(1.06);opacity:1}100%{transform:translateY(0) scale(1)}}
+
+    /* Subtitle & button area */
+    .subtitle{margin-top:8px;color:rgba(255,255,255,0.8);font-size:14px}
+    .controls{margin-top:18px;display:flex;gap:12px;align-items:center}
+
+    .btn{padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:#fff;cursor:pointer;font-weight:600}
+    .btn:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(20,120,200,0.08)}
+
+    /* small credits, responsive */
+    .credits{margin-top:18px;font-size:12px;color:rgba(255,255,255,0.55)}
+
+    /* Responsive */
+    @media (max-width:950px){
+      .container{flex-direction:column-reverse;padding:20px}
+      .photo-frame,.panel{width:88vw}
+      .photo-frame{height:56vh}
+      .slideshow{width:calc(88vw - 40px);height:calc(56vh - 40px)}
+    }
+
+  </style>
+</head>
+<body>
+  <div class="bg-anim"></div>
+  <div class="container">
+    <div class="photo-frame" aria-hidden="false">
+      <div class="neon-border"></div>
+      <div class="slideshow" id="slideshow">
+        <div class="slide active"><img src="z7029932465207_35943fbdfc0323ec4a3c6de0da88cdf9.jpg" alt="photo1"></div>
+        <div class="slide"><img src="z7029932477852_2de4eaed99611160db326eaa8f2a4714.jpg" alt="photo2"></div>
+        <div class="slide"><img src="z7029932483130_e008a257bb5ee2bc6710283258d32e1c.jpg" alt="photo3"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="title">
+        <span style="font-size:40px;line-height:1;">🎯</span>
+        <div class="neon-text">Đếm ngược đến 11/12/2025</div>
+      </div>
+
+      <div class="countdown" id="countdown">
+        <div class="unit">
+          <div class="num" id="days">0</div>
+          <div class="label">Ngày</div>
+        </div>
+        <div class="unit">
+          <div class="num" id="hours">0</div>
+          <div class="label">Giờ</div>
+        </div>
+        <div class="unit">
+          <div class="num" id="minutes">0</div>
+          <div class="label">Phút</div>
+        </div>
+        <div class="unit">
+          <div class="num" id="seconds">0</div>
+          <div class="label">Giây</div>
+        </div>
+      </div>
+
+      <div class="subtitle">Ảnh tự động chuyển đổi — phong cách Korea, viền neon vuông nhẹ.</div>
+
+      <div class="controls">
+        <button class="btn" id="playMusic">▶ Phát nhạc</button>
+        <button class="btn" id="pauseMusic">⏸ Dừng nhạc</button>
+        <button class="btn" id="muteToggle">🔈 Tắt tiếng</button>
+      </div>
+
+      <div class="credits">Nhạc nền: "Beautiful in White" — Westlife (bạn đã tải lên). Mở file trong trình duyệt hiện đại để có trải nghiệm tốt nhất.</div>
+    </div>
+  </div>
+
+  <!-- Audio element (hidden). Put the MP3 in same folder and keep the filename exact or change the "src" below. -->
+  <audio id="bgAudio" loop src="Westlife -  Beautiful in white (Lyrics).mp3" preload="auto"></audio>
+
+  <script>
+    // -- CONFIG ------------------------------------------------------------
+    // Target date (local timezone). Change the time if you'd like a specific hour.
+    const TARGET_DATE = new Date('2025-12-11T00:00:00');
+
+    // Slideshow settings
+    const SLIDE_INTERVAL = 4000; // ms
+
+    // ---------------------------------------------------------------------
+
+    // Countdown logic
+    function updateCountdown(){
+      const now = new Date();
+      let diff = TARGET_DATE - now;
+      if(diff < 0) diff = 0;
+      const days = Math.floor(diff / (1000*60*60*24));
+      const hours = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
+      const minutes = Math.floor((diff % (1000*60*60)) / (1000*60));
+      const seconds = Math.floor((diff % (1000*60)) / 1000);
+
+      setUnit('days', days);
+      setUnit('hours', hours);
+      setUnit('minutes', minutes);
+      setUnit('seconds', seconds);
+    }
+
+    function setUnit(id, value){
+      const el = document.getElementById(id);
+      if(!el) return;
+      const old = el.textContent;
+      if(String(old) !== String(value)){
+        el.classList.remove('burst');
+        void el.offsetWidth; // reflow
+        el.textContent = value;
+        el.classList.add('burst');
+      }
+    }
+
+    // Start countdown
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // Slideshow logic
+    (function(){
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      let idx = 0;
+      setInterval(()=>{
+        slides[idx].classList.remove('active');
+        idx = (idx+1) % slides.length;
+        slides[idx].classList.add('active');
+      }, SLIDE_INTERVAL);
+    })();
+
+    // Audio controls
+    const audio = document.getElementById('bgAudio');
+    const playBtn = document.getElementById('playMusic');
+    const pauseBtn = document.getElementById('pauseMusic');
+    const muteBtn = document.getElementById('muteToggle');
+
+    playBtn.addEventListener('click', async ()=>{
+      try{await audio.play(); audio.muted = false;}catch(e){console.log('Autoplay blocked',e)}
+    });
+    pauseBtn.addEventListener('click', ()=>{audio.pause();});
+    muteBtn.addEventListener('click', ()=>{audio.muted = !audio.muted; muteBtn.textContent = audio.muted? '🔇 Tắt tiếng':'🔈 Tắt tiếng';});
+
+    // Small accessibility: allow space to toggle music
+    document.addEventListener('keydown', (e)=>{if(e.code==='Space'){e.preventDefault(); if(audio.paused) audio.play(); else audio.pause();}});
+
+  </script>
+</body>
+</html>
